@@ -29,6 +29,16 @@ async function initDb() {
         created_at TIMESTAMPTZ DEFAULT NOW()
       );
 
+      CREATE TABLE IF NOT EXISTS users (
+        id SERIAL PRIMARY KEY,
+        firebase_uid TEXT,
+        name TEXT NOT NULL,
+        email TEXT UNIQUE NOT NULL,
+        password_hash TEXT NOT NULL,
+        garden_id TEXT NOT NULL DEFAULT 'kebun-blok-1' REFERENCES gardens(id),
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+
       CREATE TABLE IF NOT EXISTS plants (
         id SERIAL PRIMARY KEY,
         garden_id TEXT NOT NULL REFERENCES gardens(id) ON DELETE CASCADE,
@@ -85,6 +95,17 @@ async function initDb() {
         token TEXT PRIMARY KEY,
         garden_id TEXT NOT NULL REFERENCES gardens(id) ON DELETE CASCADE,
         updated_at TIMESTAMPTZ DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS ai_recommendations (
+        id SERIAL PRIMARY KEY,
+        garden_id TEXT NOT NULL REFERENCES gardens(id) ON DELETE CASCADE,
+        condition_label TEXT NOT NULL,
+        risk_level TEXT NOT NULL,
+        summary TEXT NOT NULL,
+        recommendations JSONB NOT NULL DEFAULT '[]'::jsonb,
+        provider TEXT NOT NULL DEFAULT 'agronomy-engine',
+        created_at TIMESTAMPTZ DEFAULT NOW()
       );
     `);
 
